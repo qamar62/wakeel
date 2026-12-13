@@ -15,6 +15,8 @@ export function mailer() {
       port,
       secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465,
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      // Accept a self-signed mail server certificate (same as Django's default). Prefer a real certificate.
+      ...(process.env.SMTP_TLS_INSECURE === "true" ? { tls: { rejectUnauthorized: false } } : {}),
       connectionTimeout: 10000,
       greetingTimeout: 10000,
       socketTimeout: 15000,
