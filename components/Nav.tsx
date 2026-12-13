@@ -5,7 +5,22 @@ import type { Content } from "@/lib/content/en";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
-export function Nav({ t, brand, alt }: { t: Content["nav"]; brand: string; alt: Content["alt"] }) {
+export function Nav({
+  t,
+  brand,
+  alt,
+  home = "",
+  altHref,
+  auditHref = "#audit",
+}: {
+  t: Content["nav"];
+  brand: string;
+  alt: Content["alt"];
+  home?: string; // "" on the home page; "/" or "/ar" on inner pages so #section links go back home
+  altHref?: string; // matching page in the other language
+  auditHref?: string;
+}) {
+  const link = (h: string) => (home ? `${home === "/" ? "" : home}/${h}` : h);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const bar = useRef<HTMLSpanElement>(null);
@@ -32,26 +47,26 @@ export function Nav({ t, brand, alt }: { t: Content["nav"]; brand: string; alt: 
     <header className={`nav ${scrolled ? "nav--scrolled" : ""}`}>
       <span className="nav__progress" ref={bar} aria-hidden />
       <div className="wrap nav__inner">
-        <a href="#top" className="brand" aria-label={t.home}>
+        <a href={home || "#top"} className="brand" aria-label={t.home}>
           <Logo />
           <span className="brand__name">{brand}</span>
         </a>
 
         <nav className="nav__links" aria-label={t.mainAria}>
           {t.links.map((l) => (
-            <a key={l.href} href={l.href}>
+            <a key={l.href} href={link(l.href)}>
               {l.label}
             </a>
           ))}
         </nav>
 
-        <a href={alt.href} hrefLang={alt.lang} lang={alt.lang} className="nav__lang" aria-label={alt.aria}>
+        <a href={altHref || alt.href} hrefLang={alt.lang} lang={alt.lang} className="nav__lang" aria-label={alt.aria}>
           {alt.label}
         </a>
 
         <ThemeToggle toDark={t.toDark} toLight={t.toLight} />
 
-        <a href="#audit" className="btn btn--primary btn--sm nav__cta">
+        <a href={auditHref} className="btn btn--primary btn--sm nav__cta">
           {t.cta}
         </a>
 
@@ -69,11 +84,11 @@ export function Nav({ t, brand, alt }: { t: Content["nav"]; brand: string; alt: 
       <div id="mobile-menu" className="mnav" data-open={open} hidden={!open}>
         <nav aria-label={t.mobileAria}>
           {t.links.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)}>
+            <a key={l.href} href={link(l.href)} onClick={() => setOpen(false)}>
               {l.label}
             </a>
           ))}
-          <a href="#audit" className="btn btn--primary" onClick={() => setOpen(false)}>
+          <a href={auditHref} className="btn btn--primary" onClick={() => setOpen(false)}>
             {t.cta}
           </a>
         </nav>

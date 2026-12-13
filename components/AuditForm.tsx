@@ -3,17 +3,27 @@
 import { useState } from "react";
 import { site } from "@/lib/site";
 import type { Content } from "@/lib/content/en";
+import { getAttribution, trackLead } from "@/lib/track";
 
-type Status = "idle" | "sending" | "sent" | "error";
+type Status = "idle" | "sending" | "error";
 
-export function AuditForm({ t, lang }: { t: Content["audit"]["form"]; lang: string }) {
+export function AuditForm({
+  t,
+  lang,
+  defaultInterest = "Not sure yet",
+}: {
+  t: Content["audit"]["form"];
+  lang: string;
+  defaultInterest?: string;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    const data = { ...Object.fromEntries(new FormData(form).entries()), lang };
+    const fields = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const data = { ...fields, lang, page: location.pathname, attribution: getAttribution() };
     setStatus("sending");
     setError("");
     try {
@@ -24,27 +34,25 @@ export function AuditForm({ t, lang }: { t: Content["audit"]["form"]; lang: stri
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const msg = json.code === "missing" ? t.errMissing : json.code === "phone" ? t.errPhone : t.errGeneric;
+        const msg =
+          json.code === "missing"
+            ? t.errMissing
+            : json.code === "phone"
+              ? t.errPhone
+              : json.code === "email"
+                ? t.errEmail
+                : json.code === "rate_limited"
+                  ? t.errRate
+                  : t.errGeneric;
         throw new Error(msg);
       }
-      setStatus("sent");
-      form.reset();
+      trackLead({ interest: fields.interest, industry: fields.industry, lang, page: location.pathname });
+      // A dedicated thank-you page lets Google Ads and Meta count the lead by URL too.
+      setTimeout(() => location.assign(t.thanksPath), 300);
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error && err.message ? err.message : t.errGeneric);
     }
-  }
-
-  if (status === "sent") {
-    return (
-      <div className="form form--done" role="status">
-        <h3>{t.doneTitle}</h3>
-        <p>{t.doneText}</p>
-        <button className="btn btn--ghost" onClick={() => setStatus("idle")}>
-          {t.again}
-        </button>
-      </div>
-    );
   }
 
   return (
@@ -68,10 +76,17 @@ export function AuditForm({ t, lang }: { t: Content["audit"]["form"]; lang: stri
             dir="ltr"
             required
             autoComplete="tel"
+            inputMode="tel"
             placeholder={t.phonePh}
             pattern="[+0-9 ()-]{8,20}"
           />
         </label>
+        <label>
+          {t.email}
+          <input name="email" type="email" dir="ltr" autoComplete="email" inputMode="email" placeholder={t.emailPh} />
+        </label>
+      </div>
+      <div className="form__row">
         <label>
           {t.industry}
           <select name="industry" defaultValue="" required>
@@ -85,17 +100,17 @@ export function AuditForm({ t, lang }: { t: Content["audit"]["form"]; lang: stri
             ))}
           </select>
         </label>
+        <label>
+          {t.interest}
+          <select name="interest" defaultValue={defaultInterest}>
+            {t.interests.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
-      <label>
-        {t.interest}
-        <select name="interest" defaultValue="Not sure yet">
-          {t.interests.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </label>
       <label>
         {t.message}
         <textarea name="message" rows={3} placeholder={t.messagePh} />
@@ -116,7 +131,12 @@ export function AuditForm({ t, lang }: { t: Content["audit"]["form"]; lang: stri
       <button className="btn btn--primary btn--block" disabled={status === "sending"}>
         {status === "sending" ? t.sending : t.submit}
       </button>
-      <p className="form__fine">{t.fine}</p>
+      <p className="form__fine">
+        {t.fine}{" "}
+        <a href={t.privacyPath} className="form__privacy">
+          {t.privacyLabel}
+        </a>
+      </p>
     </form>
   );
 }

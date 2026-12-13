@@ -4,8 +4,9 @@ export const site = {
   nameAr: "وكيل",
   // Public address of the site. Set SITE_URL in .env.local when the domain changes (no trailing slash).
   url: (process.env.SITE_URL || "https://wakeel.qaam.work").replace(/\/$/, ""),
-  email: "hello@wakeel.ae",
-  whatsapp: "971500000000", // international format, digits only
+  email: "info@qaam.work",
+  whatsapp: "971529733130", // international format, digits only (also used for tel: links)
+  phoneDisplay: "+971 52 973 3130",
   location: "Dubai, United Arab Emirates",
   description:
     "AI agents, automation and custom software for UAE businesses: WhatsApp, web and voice agents, CRMs, dashboards, websites, apps and the servers they run on, in Arabic and English.",

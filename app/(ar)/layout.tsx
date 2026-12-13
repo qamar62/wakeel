@@ -8,7 +8,8 @@ import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
 import "../globals.css";
 import { ar } from "@/lib/content/ar";
-import { buildMetadata, JsonLd } from "@/lib/seo";
+import { buildMetadata } from "@/lib/seo";
+import { Analytics } from "@/components/Analytics";
 import { themeScript } from "@/lib/theme";
 
 export const metadata = buildMetadata(ar);
@@ -25,7 +26,7 @@ export default function ArabicLayout({ children }: { children: React.ReactNode }
           {ar.skip}
         </a>
         {children}
-        <JsonLd c={ar} />
+        <Analytics />
       </body>
     </html>
   );

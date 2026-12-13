@@ -4,7 +4,6 @@ import { Services } from "@/components/Services";
 import { Estimator } from "@/components/Estimator";
 import { Industries } from "@/components/Industries";
 import { AuditForm } from "@/components/AuditForm";
-import { Logo } from "@/components/Logo";
 import { Showcase } from "@/components/Showcase";
 import { Tools } from "@/components/Tools";
 import { FloatingCta } from "@/components/FloatingCta";
@@ -12,8 +11,13 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import type { Content } from "@/lib/content/en";
 import { fill } from "@/lib/fill";
 import { site } from "@/lib/site";
+import { SiteFooter } from "@/components/SiteFooter";
+import { ServiceLinks } from "@/components/ServiceLinks";
+import type { Lang } from "@/lib/i18n";
+import { JsonLd } from "@/lib/seo";
 
 export function HomePage({ c }: { c: Content }) {
+  const lang = c.lang as Lang;
   const wa = `https://wa.me/${site.whatsapp}`;
   return (
     <>
@@ -59,6 +63,7 @@ export function HomePage({ c }: { c: Content }) {
         </section>
 
         <Services t={c.services} />
+        <ServiceLinks lang={lang} id="service-pages" />
         <Showcase t={c.showcase} />
         <Estimator t={c.estimator} />
 
@@ -193,49 +198,10 @@ export function HomePage({ c }: { c: Content }) {
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap footer__grid">
-          <div className="footer__brand">
-            <a href="#top" className="brand" aria-label={c.nav.home}>
-              <Logo />
-              <span className="brand__name">{c.brand}</span>
-              <span className="brand__ar" lang={c.brandAltLang}>
-                {c.brandAlt}
-              </span>
-            </a>
-            <p>{c.footer.tagline}</p>
-          </div>
-          <nav aria-label={c.footer.aria} className="footer__nav">
-            {c.nav.links.map((l) => (
-              <a key={l.href} href={l.href}>
-                {l.label}
-              </a>
-            ))}
-          </nav>
-          <div className="footer__contact">
-            <a href={`mailto:${site.email}`} dir="ltr">
-              {site.email}
-            </a>
-            <a href={wa} target="_blank" rel="noopener noreferrer">
-              {c.footer.whatsappUs}
-            </a>
-            <span>{c.footer.location}</span>
-            <a href={c.alt.href} hrefLang={c.alt.lang} lang={c.alt.lang}>
-              {c.alt.label}
-            </a>
-          </div>
-        </div>
-        <div className="wrap footer__base">
-          <span>
-            © {new Date().getFullYear()} {c.brand}. {c.footer.rights}
-          </span>
-          <span className="credit" lang="en" dir="ltr">
-            {c.footer.credit}
-          </span>
-        </div>
-      </footer>
+      <SiteFooter lang={lang} onHome />
       <FloatingCta t={c.fcta} />
       <ScrollReveal />
+      <JsonLd c={c} />
     </>
   );
 }

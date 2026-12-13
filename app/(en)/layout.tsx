@@ -6,7 +6,8 @@ import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 import "../globals.css";
 import { en } from "@/lib/content/en";
-import { buildMetadata, JsonLd } from "@/lib/seo";
+import { buildMetadata } from "@/lib/seo";
+import { Analytics } from "@/components/Analytics";
 import { themeScript } from "@/lib/theme";
 
 export const metadata = buildMetadata(en);
@@ -23,7 +24,7 @@ export default function EnglishLayout({ children }: { children: React.ReactNode 
           {en.skip}
         </a>
         {children}
-        <JsonLd c={en} />
+        <Analytics />
       </body>
     </html>
   );

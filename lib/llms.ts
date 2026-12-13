@@ -3,6 +3,8 @@
 import { ar } from "@/lib/content/ar";
 import type { Content } from "@/lib/content/en";
 import { en } from "@/lib/content/en";
+import { servicePagesAr } from "@/lib/content/services-ar";
+import { servicePagesEn } from "@/lib/content/services-en";
 import { site } from "@/lib/site";
 
 const home = `${site.url}/`;
@@ -16,14 +18,20 @@ export function llmsTxt(): string {
   lines.push(...en.about.paragraphs.flatMap((p) => [p, ""]));
   lines.push(
     `Languages: English and Arabic. Based in Dubai, serving: ${en.about.areas.join(", ")}.`,
-    `Contact: ${site.email} · WhatsApp ${wa} · Free 45-minute audit: ${home}#audit`,
+    `Contact: ${site.email} · Phone/WhatsApp ${site.phoneDisplay} (${wa}) · Free 45-minute audit: ${home}#audit`,
     "",
   );
 
   lines.push("## Pages", "");
   lines.push(`- [Home (English)](${home}): services, sample screens, hours-saved estimate, process, industries, plans, FAQ and audit booking`);
   lines.push(`- [الصفحة الرئيسية (العربية)](${arUrl}): the same page in Arabic, right to left`);
-  lines.push(`- [Full text for AI assistants](${site.url}/llms-full.txt): every section of both pages as plain text`, "");
+  lines.push(`- [Full text for AI assistants](${site.url}/llms-full.txt): every page as plain text, in English and Arabic`, "");
+
+  lines.push("## Service pages", "");
+  servicePagesEn.forEach((p, i) => {
+    lines.push(`- [${p.h1}](${site.url}/services/${p.slug}): ${p.metaDescription} ([العربية](${site.url}/ar/services/${servicePagesAr[i].slug}))`);
+  });
+  lines.push("");
 
   for (const g of en.services.groups) {
     lines.push(`## ${g.label}`, "");
@@ -93,6 +101,26 @@ function fullSection(c: Content, url: string): string[] {
   return L;
 }
 
+function servicesSection(pages: typeof servicePagesEn, base: string): string[] {
+  const L: string[] = [];
+  for (const p of pages) {
+    L.push(`# ${p.h1}`, "", `URL: ${site.url}${base}/services/${p.slug}`, "", `> ${p.metaDescription}`, "");
+    L.push(...p.intro.flatMap((x) => [x, ""]));
+    L.push(...p.benefits.map((b) => `- **${b.title}**: ${b.text}`), "");
+    L.push(...p.deliverables.map((d) => `- ${d}`), "");
+    L.push(...p.useCases.map((u) => `- **${u.title}**: ${u.text}`), "");
+    for (const f of p.faqs) L.push(`### ${f.q}`, "", f.a, "");
+  }
+  return L;
+}
+
 export function llmsFullTxt(): string {
-  return [...fullSection(en, home), "---", "", ...fullSection(ar, arUrl)].join("\n") + "\n";
+  return [
+    ...fullSection(en, home),
+    ...servicesSection(servicePagesEn, ""),
+    "---",
+    "",
+    ...fullSection(ar, arUrl),
+    ...servicesSection(servicePagesAr, "/ar"),
+  ].join("\n") + "\n";
 }
